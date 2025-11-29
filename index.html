@@ -1,0 +1,773 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 Secure Secrets Pink Hub 🌸</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-pink-50: #fdf2f8; /* Lightest Pink */
+            --color-pink-100: #fce7f3;
+            --color-pink-200: #fbcfe8; /* Lighter Accent */
+            --color-pink-400: #f472b6; /* Accent Pink */
+            --color-pink-600: #db2777; /* Darker Accent */
+            --color-pink-900: #831843; /* Deep Pink Text */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-pink-50);
+            color: var(--color-pink-900);
+            min-height: 100vh;
+        }
+        .text-primary {
+            color: var(--color-pink-900);
+        }
+        .bg-accent {
+            background-color: var(--color-pink-400);
+        }
+        .hover-bg-accent:hover {
+            background-color: var(--color-pink-600);
+        }
+        .text-accent {
+            color: var(--color-pink-400);
+        }
+        .shadow-pink-300 {
+            box-shadow: 0 4px 6px -1px rgba(244, 114, 182, 0.5), 0 2px 4px -1px rgba(244, 114, 182, 0.06);
+        }
+        .password-input-box {
+            background-color: var(--color-pink-100);
+            border: 2px solid var(--color-pink-400);
+            transition: all 0.3s ease;
+        }
+            .password-input-box:focus-within {
+                border-color: var(--color-pink-600);
+                box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.4);
+            }
+
+        /* Custom progress bar styles */
+        #strength-bar {
+            height: 12px;
+            border-radius: 9999px;
+            overflow: hidden;
+            background-color: var(--color-pink-100);
+        }
+
+        #strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-in-out, background-color 0.4s ease;
+            border-radius: 9999px;
+        }
+
+        /* Quiz Option Styles */
+        .quiz-option {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid var(--color-pink-200);
+        }
+
+            .quiz-option:hover {
+                background-color: var(--color-pink-100);
+                border-color: var(--color-pink-400);
+            }
+
+            .quiz-option.selected {
+                border-color: var(--color-pink-600);
+                background-color: var(--color-pink-200);
+                box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.4);
+            }
+            /* New feedback styles for options */
+            .quiz-option.correct {
+                border: 3px solid #10b981; /* Green-600 */
+                background-color: #d1fae5; /* Green-100 */
+                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4);
+                pointer-events: none !important;
+            }
+
+            .quiz-option.incorrect {
+                border: 3px solid #ef4444; /* Red-500 */
+                background-color: #fee2e2; /* Red-100 */
+                pointer-events: none !important;
+            }
+        /* Style for feedback message */
+        .quiz-feedback {
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
+        .correct-feedback {
+            background-color: #d1fae5; /* Green-100 */
+            color: #065f46; /* Green-700 */
+        }
+
+        .incorrect-feedback {
+            background-color: #fee2e2; /* Red-100 */
+            color: #b91c1c; /* Red-700 */
+        }
+
+        /* Active navigation button style */
+        .active-nav-button {
+            border-color: var(--color-pink-600);
+            color: var(--color-pink-600);
+        }
+
+        .inactive-nav-button {
+            color: var(--color-pink-400);
+        }
+
+        /* Lock Overlay Styling */
+        .lock-overlay {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+            .lock-overlay.hidden-overlay {
+                opacity: 0;
+                transform: translateY(-20px);
+                pointer-events: none; /* Allows clicks to pass through after fade out */
+            }
+            /* Completely hide after transition */
+            .lock-overlay.final-hidden {
+                display: none;
+            }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- Modal for Alerts (Used instead of alert()) -->
+    <div id="modal-container" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden z-50 items-center justify-center">
+        <div id="modal" class="bg-white rounded-xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <h3 id="modal-title" class="text-xl font-bold mb-3 text-primary">Notification</h3>
+            <p id="modal-message" class="text-gray-700 mb-6"></p>
+            <button onclick="closeModal()" class="w-full py-2 bg-accent text-white font-semibold rounded-lg hover-bg-accent transition duration-200">Close</button>
+        </div>
+    </div>
+
+    <header class="text-center mb-6 sm:mb-10">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-pink-600 mb-2">
+            Secure Secrets Hub 
+        </h1>
+        <p class="text-pink-400 text-lg">A sweet approach to strong password practices.</p>
+    </header>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Navigation -->
+        <nav class="flex space-x-2 sm:space-x-4 mb-8 border-b-2 border-pink-200">
+            <!-- FIXED: Added consistent border classes to the initially active button -->
+            <button data-page="home" class="nav-button pb-2 px-3 text-lg font-semibold border-b-4 border-transparent active-nav-button transition duration-200" onclick="navigateTo('home')">Password Check</button>
+            <button data-page="tips" class="nav-button pb-2 px-3 text-lg font-semibold border-b-4 border-transparent inactive-nav-button transition duration-200 disabled:opacity-50" onclick="navigateTo('tips')" disabled>Tips & Tricks</button>
+            <button data-page="quiz" class="nav-button pb-2 px-3 text-lg font-semibold border-b-4 border-transparent inactive-nav-button transition duration-200 disabled:opacity-50" onclick="navigateTo('quiz')" disabled>Q&A (Quiz)</button>
+        </nav>
+
+        <main id="app-content">
+            <!-- Home Page: Password Checker -->
+            <div id="page-home" class="page-content block">
+                <section class="p-6 sm:p-10 bg-white rounded-xl shadow-pink-300">
+                    <h2 class="text-3xl font-bold mb-6 text-pink-600">Take the Password Test</h2>
+
+                    <label for="password-input" class="block text-sm font-medium text-primary mb-2">Password Input</label>
+                    <div class="password-input-box p-4 rounded-xl mb-6 flex items-center">
+                        <input type="password" id="password-input" placeholder="Type a password here..."
+                               oninput="checkPasswordStrength()"
+                               class="flex-grow bg-transparent text-2xl font-mono focus:outline-none placeholder-pink-300 text-primary">
+
+                        <button id="toggle-password" onclick="togglePasswordVisibility()" class="ml-4 p-2 text-pink-600 hover:text-pink-400 transition duration-200 focus:outline-none" title="Show/Hide Password">
+                            <!-- Icon for CLOSED eye (slashed) - Initial state for type='password' -->
+                            <svg id="eye-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.974 9.974 0 011.562-3.864m8.54 3.992a9.974 9.974 0 011.562 3.864M9.432 17.524A10.025 10.025 0 0012 19c4.478 0 8.268-2.943 9.543-7a9.974 9.974 0 00-1.562-3.864m-8.54 3.992zM15 12a3 3 0 11-6 0 3 3 0 016 0zM21 21l-18-18"></path></svg>
+                        </button>
+                    </div>
+
+                    <div id="strength-bar" class="mb-4">
+                        <div id="strength-fill"></div>
+                    </div>
+
+                    <div id="strength-text" class="text-sm font-semibold mb-6">
+                        Strength: <span id="strength-label" class="text-gray-500">No Password</span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
+                        <span id="char-length" class="flex items-center text-red-500">0+ Characters (Min 14 Recommended)</span>
+                        <span id="char-lower" class="flex items-center text-red-500">Lowercase</span>
+                        <span id="char-upper" class="flex items-center text-red-500">Uppercase</span>
+                        <span id="char-number" class="flex items-center text-red-500">Numbers</span>
+                        <span id="char-symbol" class="flex items-center text-red-500">Symbols</span>
+                    </div>
+
+                    <p id="unlock-status" class="mt-6 p-3 bg-pink-100 border border-pink-300 rounded-lg text-sm text-center font-medium">
+                        Enter a Very Strong Password (14+ chars, all types) above to unlock the secret Tips & Quiz pages!
+                    </p>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-pink-600">How the Checker Works</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                        <li>The password strength calculator uses complexity rules (length, character types) and pattern detection (e.g., sequential keys) to score.</li>
+                        <li>It checks for common substitution attacks (e.g., A's with 4's) and common dictionary words.</li>
+                        <li>It detects sequential characters like "12345" or "qwerty".</li>
+                        <li>All checking is done <u><strong>locally in your browser</strong></u>. Your passwords are <u><strong>never stored or sent</strong></u> to a server.</li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- Tips & Tricks Page -->
+            <div id="page-tips" class="page-content hidden relative">
+                <div id="tips-lock-overlay" class="absolute inset-0 bg-pink-50/90 flex flex-col items-center justify-center p-10 z-10 rounded-xl lock-overlay">
+                    <svg class="w-12 h-12 text-pink-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <h3 class="text-2xl font-bold text-pink-600 mb-2">Content Locked!</h3>
+                    <p class="text-center text-primary">Enter a Very Strong Password (14+ characters, all types) on the Password Check page to unlock these powerful tips.</p>
+                </div>
+
+                <section id="tips-content" class="p-6 sm:p-10 bg-white rounded-xl shadow-pink-300">
+                    <h2 class="text-3xl font-bold mb-8 text-pink-600">💡 In-Depth Password Strategies: Tips and Tricks</h2>
+
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-primary">The Power of Length: Why 14 Characters is the New Standard</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            A strong password is defined primarily by its <u><strong>length and entropy</strong></u> (randomness). Today's specialized hardware can perform <u><strong>billions of attempts per second</strong></u> in a brute-force attack. An 8-character password, even with mixed types, can be cracked in minutes or hours.
+                        </p>
+                        <ul class="list-disc pl-6 space-y-2 text-gray-700">
+                            <li>Avoid Minimums: Simply meeting a site's 8-character minimum is considered <u><strong>weak practice</strong></u>.</li>
+                            <li>Exponential Security: The time it takes to break a password increases <u><strong>exponentially</strong></u> for every additional character, making the leap from 8 to 14 characters crucial.</li>
+                            <li>Complexity Multiplier: Combining the 14-character minimum with <u><strong>all character types</strong></u> (lowercase, uppercase, numbers, symbols) makes a brute-force attack computationally infeasible.</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-primary">Passphrases: Security Through Simplicity and Length</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            A passphrase is the best modern solution for combining <u><strong>memorability</strong></u> with brute-force resistance. Instead of using a complex, hard-to-remember 14-character string like `P@sswOrd!23456`, you use a <u><strong>long, unique sentence</strong></u>.
+                        </p>
+                        <blockquote class="p-4 my-4 border-l-4 border-pink-400 bg-pink-100 italic text-gray-800">
+                            Example: <code class="font-mono">CorrectHorseBatteryStaple!!</code>
+                        </blockquote>
+                        <p class="text-gray-700 leading-relaxed">
+                            While the individual words are simple, the <u><strong>length (28 characters)</strong></u> and the inclusion of spaces and punctuation make the total time required to crack it enormous. It is far easier for a human to remember than a short, complicated password.
+                        </p>
+                    </div>
+
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-primary">Common Mistakes to Eliminate Immediately ❌</h3>
+                        <ul class="list-disc pl-6 space-y-3 text-gray-700">
+                            <li>L33t-Speak (Substitution): Replacing 'E' with '3' or 'a' with '@' is a <u><strong>known technique to hackers</strong></u> and provides no real security benefit.</li>
+                            <li>Password Re-use: It is a <u><strong>critical error</strong></u> to use the same strong password across multiple services. If <u><strong>one website is hacked</strong></u>, all your accounts using that password are immediately compromised.</li>
+                            <li>Ignoring Plaintext Risk: If a website stores your password in plaintext (unencrypted) due to poor practices, a hack exposes your password immediately. Using a <u><strong>unique password for every site</strong></u> minimizes this massive risk.</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Quiz Page (Now fully functional with 10 questions and immediate feedback) -->
+            <div id="page-quiz" class="page-content hidden relative">
+                <div id="quiz-lock-overlay" class="absolute inset-0 bg-pink-50/90 flex flex-col items-center justify-center p-10 z-10 rounded-xl lock-overlay">
+                    <svg class="w-12 h-12 text-pink-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <h3 class="text-2xl font-bold text-pink-600 mb-2">Content Locked!</h3>
+                    <p class="text-center text-primary">Achieve a Very Strong Password score on the Checker page to access the security quiz.</p>
+                </div>
+
+                <section id="quiz-content" class="p-6 sm:p-10 bg-white rounded-xl shadow-pink-300">
+                    <h2 class="text-3xl font-bold mb-4 text-pink-600">Password Security Quiz 🧠 (10 Questions)</h2>
+                    <p id="quiz-progress" class="mb-6 text-sm font-medium text-pink-400">Quiz not started.</p>
+
+                    <!-- Quiz Display Area -->
+                    <div id="quiz-area">
+                        <p id="quiz-question" class="text-xl font-semibold mb-6 text-primary">Click 'Start Quiz' to begin your test on password security!</p>
+                        <div id="quiz-options" class="space-y-3">
+                            <!-- Options will be dynamically inserted here -->
+                        </div>
+                        <!-- Feedback area added for immediate answer display -->
+                        <div id="quiz-feedback-box" class="quiz-feedback hidden"></div>
+
+                        <button id="quiz-next-button" onclick="startQuiz()" class="mt-8 w-full sm:w-1/2 mx-auto block py-3 bg-accent text-white font-semibold rounded-lg hover-bg-accent transition duration-200">
+                            Start Quiz
+                        </button>
+                    </div>
+
+                    <!-- Quiz Results Area -->
+                    <div id="quiz-results" class="hidden text-center">
+                        <h3 class="text-4xl font-extrabold text-pink-600 mb-4">Quiz Complete!</h3>
+                        <p id="quiz-score-display" class="text-2xl font-bold mb-6"></p>
+                        <p class="text-lg text-gray-700 mb-8">Ready to try again or apply your knowledge?</p>
+                        <button onclick="startQuiz()" class="py-3 px-6 bg-pink-600 text-white font-semibold rounded-lg hover:bg-pink-700 transition duration-200">
+                            Restart Quiz
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let isContentUnlocked = false;
+
+        // --- Modal Functions ---
+        window.showModal = function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal-container').classList.remove('hidden');
+            document.getElementById('modal-container').classList.add('flex');
+        }
+
+        window.closeModal = function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+            document.getElementById('modal-container').classList.remove('flex');
+        }
+
+        // --- Navigation Logic ---
+        function navigateTo(targetPage) {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => page.classList.add('hidden'));
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            navButtons.forEach(button => {
+                // Reset to inactive state using base classes
+                button.classList.remove('active-nav-button');
+                button.classList.add('inactive-nav-button', 'border-transparent');
+            });
+
+            document.getElementById(`page-${targetPage}`).classList.remove('hidden');
+            document.getElementById(`page-${targetPage}`).classList.add('block'); // Ensure it's display: block
+
+            const activeButton = document.querySelector(`.nav-button[data-page="${targetPage}"]`);
+            if (activeButton) {
+                // Apply active state using custom CSS class
+                activeButton.classList.add('active-nav-button');
+                activeButton.classList.remove('inactive-nav-button', 'border-transparent');
+            }
+        }
+
+        // --- Password Check Logic ---
+        const commonSequences = ["123", "abc", "qwe", "poi", "lkj", "jkl", "tyu", "bnm", "zxc", "098", "654"];
+        const commonNames = ["password", "qwerty", "admin", "secret", "user", "access"];
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('password-input').value;
+            let score = 0;
+            const checks = {
+                length: password.length >= 14,
+                lower: /[a-z]/.test(password),
+                upper: /[A-Z]/.test(password),
+                number: /[0-9]/.test(password),
+                symbol: /[^a-zA-Z0-9\s]/.test(password),
+            };
+
+            // 1. Length Score (Max 40 points)
+            if (password.length >= 8) score += 10;
+            if (password.length >= 10) score += 10;
+            if (password.length >= 12) score += 10;
+            if (password.length >= 14) score += 10;
+
+            // 2. Complexity Score (Max 40 points)
+            if (checks.lower) score += 10;
+            if (checks.upper) score += 10;
+            if (checks.number) score += 10;
+            if (checks.symbol) score += 10;
+
+            // 3. Deduction for Patterns (Max -20 points)
+            let deduction = 0;
+            const lowerPassword = password.toLowerCase();
+
+            // Check for common names/words
+            for (const name of commonNames) {
+                // Use a check to prevent penalizing very long passphrases that happen to contain a word
+                if (lowerPassword.includes(name) && password.length < 20) {
+                    deduction += 10;
+                    break;
+                }
+            }
+
+            // Check for common sequences
+            for (const seq of commonSequences) {
+                if (lowerPassword.includes(seq) || lowerPassword.includes(seq.split('').reverse().join(''))) {
+                    deduction += 10;
+                    break;
+                }
+            }
+
+            score = Math.max(0, score - deduction); // Final score (0-80)
+
+            // --- Update UI ---
+            const strengthFill = document.getElementById('strength-fill');
+            const strengthLabel = document.getElementById('strength-label');
+
+            let strengthText = 'No Password';
+            let color = '#a3a3a3'; // Gray
+
+            if (password.length > 0) {
+                strengthText = 'Very Weak';
+                color = '#ef4444'; // Red
+
+                if (score >= 20) { strengthText = 'Weak'; color = '#f97316'; } // Orange
+                if (score >= 40) { strengthText = 'Moderate'; color = '#fbbf24'; } // Yellow
+                if (score >= 60) { strengthText = 'Strong'; color = '#3b82f6'; } // Blue
+                if (score >= 80) { strengthText = 'Very Strong 💪'; color = '#10b981'; } // Green
+            }
+
+            strengthFill.style.width = `${Math.min(100, (score / 80) * 100)}%`;
+            strengthFill.style.backgroundColor = color;
+            strengthLabel.textContent = strengthText;
+            strengthLabel.style.color = color;
+
+            // Update criteria checks (✓ or X)
+            const updateCheck = (id, passed, checkText) => {
+                const element = document.getElementById(id);
+                // Use custom pink/green for visual consistency
+                const statusColor = passed ? 'text-green-600' : 'text-red-500';
+                const statusIcon = passed ? '✓' : 'X';
+
+                // We only check for a filled password to avoid showing X on an empty field
+                if (password.length === 0) {
+                    element.innerHTML = checkText.replace(/ \(.+\)/, ''); // Remove the length part for empty string
+                    element.classList.remove('text-green-600', 'text-red-500');
+                    element.classList.add('text-gray-500');
+                } else {
+                    element.innerHTML = `<span class="${statusColor}">${statusIcon}</span> ${checkText}`;
+                    element.classList.remove('text-gray-500');
+                }
+
+                // Special handling for length text, which includes current length
+                if (id === 'char-length') {
+                    const lengthText = `${password.length}+ Characters (Min 14 Recommended)`;
+                    element.innerHTML = `<span class="${statusColor}">${statusIcon}</span> ${lengthText}`;
+                }
+            };
+
+            updateCheck('char-length', checks.length, 'Length (Min 14 Recommended)');
+            updateCheck('char-lower', checks.lower, 'Lowercase');
+            updateCheck('char-upper', checks.upper, 'Uppercase');
+            updateCheck('char-number', checks.number, 'Numbers');
+            updateCheck('char-symbol', checks.symbol, 'Symbols');
+
+            // --- Locking Logic ---
+            const isVeryStrong = strengthText.includes('Very Strong');
+            updateLockState(isVeryStrong, checks);
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('password-input');
+            const icon = document.getElementById('eye-icon');
+
+            // Paths for Heroicons eye icons
+            const closedEyePath = 'M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.974 9.974 0 011.562-3.864m8.54 3.992a9.974 9.974 0 011.562 3.864M9.432 17.524A10.025 10.025 0 0012 19c4.478 0 8.268-2.943 9.543-7a9.974 9.974 0 00-1.562-3.864m-8.54 3.992zM15 12a3 3 0 11-6 0 3 3 0 016 0zM21 21l-18-18';
+            const openEyePath = 'M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z M15 12a3 3 0 11-6 0 3 3 0 016 0z';
+
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.querySelector('path').setAttribute('d', openEyePath);
+            } else {
+                input.type = 'password';
+                icon.querySelector('path').setAttribute('d', closedEyePath);
+            }
+        }
+
+        function updateLockState(unlocked, checks) {
+            if (isContentUnlocked === unlocked) return;
+
+            isContentUnlocked = unlocked;
+            const lockOverlays = ['tips-lock-overlay', 'quiz-lock-overlay'];
+            const navButtons = document.querySelectorAll('.nav-button');
+            const unlockStatus = document.getElementById('unlock-status');
+
+            if (unlocked) {
+                // Unlock logic: fade out overlays
+                lockOverlays.forEach(id => {
+                    const overlay = document.getElementById(id);
+                    overlay.classList.remove('final-hidden');
+                    overlay.classList.add('hidden-overlay');
+                    // Hide completely after the transition (500ms)
+                    setTimeout(() => {
+                        overlay.classList.add('final-hidden');
+                    }, 500);
+                });
+
+                // Enable nav buttons
+                navButtons.forEach(button => {
+                    if (button.dataset.page !== 'home') {
+                        button.disabled = false;
+                        button.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                });
+
+                unlockStatus.textContent = '🔓 Access Granted! Content unlocked. Great job on your password!';
+                unlockStatus.classList.remove('bg-pink-100', 'border-pink-300', 'text-pink-900');
+                unlockStatus.classList.add('bg-green-100', 'border-green-300', 'text-green-700');
+            } else {
+                // Lock logic: show overlays
+                lockOverlays.forEach(id => {
+                    const overlay = document.getElementById(id);
+                    overlay.classList.remove('hidden-overlay', 'final-hidden');
+                    overlay.classList.add('lock-overlay');
+                });
+
+                // Disable nav buttons if not on home page
+                navButtons.forEach(button => {
+                    if (button.dataset.page !== 'home') {
+                        button.disabled = true;
+                        button.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                });
+
+                unlockStatus.classList.remove('bg-green-100', 'border-green-300', 'text-green-700');
+                unlockStatus.classList.add('bg-pink-100', 'border-pink-300', 'text-pink-900');
+
+                // --- Enhanced Feedback Logic ---
+                let feedbackMessage = 'Enter a Very Strong Password (14+ chars, all types) above to unlock the secret Tips & Quiz pages!';
+
+                if (checks && document.getElementById('strength-label').textContent.includes('Strong')) {
+                    const missing = [];
+                    // Check complexity criteria to suggest what's missing
+                    if (!checks.upper) { missing.push('UPPERCASE letters'); }
+                    if (!checks.symbol) { missing.push('SYMBOLS'); }
+
+                    if (missing.length > 0) {
+                        feedbackMessage = `Almost there! Your password is Strong, but you must add ${missing.join(' and ')} to achieve Very Strong status and unlock the content.`;
+                    }
+                    // If all visual checks pass (length, lower, upper, number, symbol) but score is not 80,
+                    // it means it was penalized for containing common words or sequences.
+                    else if (document.getElementById('password-input').value.length > 0) {
+                        const allVisualChecksPassed = checks.length && checks.lower && checks.upper && checks.number && checks.symbol;
+                        if (allVisualChecksPassed) {
+                            feedbackMessage = 'Great complexity! Your score is being reduced due to common words or sequences (like "password", "12345", etc.). Try making your long password more unique to reach Very Strong.';
+                        }
+                    }
+                }
+
+                unlockStatus.textContent = feedbackMessage;
+            }
+        }
+
+
+        // --- Quiz Logic (Fully Implemented) ---
+        const quizData = [
+            {
+                question: "1/10: What is the primary factor that makes a password resistant to brute-force attacks?",
+                options: ["Having mixed case letters", "Its total length", "Using a common dictionary word", "Including a number"],
+                answer: 1, // Index of "Its total length"
+                explanation: "Length is the most critical factor, as every extra character exponentially increases the time required for a hacker to guess it."
+            },
+            {
+                question: "2/10: What does 'L33t-Speak' (e.g., changing 'a' to '@') do for password security?",
+                options: ["Greatly increases security", "Makes it slightly stronger", "Provides no meaningful security benefit against modern tools", "Is mandatory for 14-character passwords"],
+                answer: 2, // Index of "Provides no meaningful security benefit against modern tools"
+                explanation: "Modern cracking tools automatically check for common character substitutions like L33t-Speak, rendering the technique ineffective."
+            },
+            {
+                question: "3/10: Why is password re-use considered a critical security mistake?",
+                options: ["It makes passwords harder to remember.", "It violates character requirements.", "If one site is hacked, all your accounts using that password are compromised.", "It slows down login times."],
+                answer: 2, // Index of "If one site is hacked, all your accounts using that password are compromised."
+                explanation: "Credential stuffing attacks rely on reusing compromised credentials from one breach across other platforms. Unique passwords eliminate this risk."
+            },
+            {
+                question: "4/10: A 'passphrase' is usually recommended because it combines memorability with what key feature?",
+                options: ["High character length", "Simple use of symbols", "Avoiding capital letters", "Single, easily guessed words"],
+                answer: 0, // Index of "High character length"
+                explanation: "Passphrases (long sentences) are easy to remember and achieve the crucial high character count needed for strong security."
+            },
+            {
+                question: "5/10: Which password would generally be considered the strongest by entropy calculation?",
+                options: ["Password1234", "MyDogSpot", "This.is.A.very.long.sentence.", "1234567890"],
+                answer: 2, // Index of "This.is.A.very.long.sentence."
+                explanation: "At 31 characters and mixing case, symbols, and letters, the long sentence has the highest entropy, making it the most secure option."
+            },
+            {
+                question: "6/10: What does MFA or 2FA stand for, and why is it essential?",
+                options: ["Main Feature Assurance, ensures uptime.", "Multi-Factor Authentication, adds a second verification step.", "Maximum Flexibility Access, allows easy recovery.", "Multiple Form Authority, links social media."],
+                answer: 1, // Index of "Multi-Factor Authentication, adds a second verification step."
+                explanation: "Multi-Factor Authentication (MFA) or Two-Factor Authentication (2FA) requires two distinct verification methods (e.g., password + code from phone), drastically improving security."
+            },
+            {
+                question: "7/10: The most secure way to manage unique, complex passwords for dozens of sites is to use a:",
+                options: ["Browser's built-in save feature", "Notebook hidden under the mattress", "Password manager app", "Single memorable password with variations"],
+                answer: 2, // Index of "Password manager app"
+                explanation: "A dedicated password manager securely encrypts and stores unique, complex passwords, solving the memorability problem."
+            },
+            {
+                question: "8/10: What is the term for a deceptive message designed to trick you into revealing sensitive information, like your password?",
+                options: ["Spam", "Encryption", "Phishing", "Two-factor authentication"],
+                answer: 2, // Index of "Phishing"
+                explanation: "Phishing is a social engineering technique where attackers impersonate a trusted entity to lure victims into providing data."
+            },
+            {
+                question: "9/10: If a site forces you to change your strong, unique password every 30 days, modern security guidance suggests this practice is:",
+                options: ["Highly effective at preventing breaches", "A minor inconvenience but necessary", "Counterproductive, leading users to choose weaker, predictable passwords", "Required by most government regulations"],
+                answer: 2, // Index of "Counterproductive, leading users to choose weaker, predictable passwords"
+                explanation: "Forcing frequent password changes for strong, unique passwords is now discouraged, as it often causes users to choose weaker, easily-guessed variations."
+            },
+            {
+                question: "10/10: Which of these personal details should NEVER be used as or included in a password?",
+                options: ["A random phrase of four words", "A non-sequential series of numbers", "Your name, birth date, or pet's name", "A password generated by a software tool"],
+                answer: 2, // Index of "Your name, birth date, or pet's name"
+                explanation: "Personal details are easily obtainable through social media or public records and are often the first guesses for dictionary or targeted attacks."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswerIndex = null;
+        let answeredCurrentQuestion = false;
+
+        window.startQuiz = function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswerIndex = null;
+            answeredCurrentQuestion = false;
+            document.getElementById('quiz-area').classList.remove('hidden');
+            document.getElementById('quiz-results').classList.add('hidden');
+            displayQuestion(currentQuestionIndex);
+        }
+
+        function displayQuestion(index) {
+            if (index >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            const currentQ = quizData[index];
+            const nextButton = document.getElementById('quiz-next-button');
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+
+            document.getElementById('quiz-progress').textContent = `Question ${index + 1} of ${quizData.length}`;
+            document.getElementById('quiz-question').textContent = currentQ.question;
+            document.getElementById('quiz-options').innerHTML = ''; // Clear previous options
+
+            feedbackBox.classList.add('hidden');
+            feedbackBox.innerHTML = '';
+
+            nextButton.textContent = 'Submit Answer';
+            nextButton.onclick = checkAnswer;
+            nextButton.disabled = true; // Disable until an option is selected
+
+            selectedAnswerIndex = null; // Reset selection
+            answeredCurrentQuestion = false;
+
+            currentQ.options.forEach((option, i) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option p-3 rounded-lg bg-white border border-pink-200 text-gray-700 hover:bg-pink-100 transition duration-200';
+                optionDiv.textContent = option;
+                optionDiv.dataset.index = i;
+                optionDiv.onclick = () => selectOption(i, optionDiv);
+                document.getElementById('quiz-options').appendChild(optionDiv);
+            });
+        }
+
+        function selectOption(index, element) {
+            if (answeredCurrentQuestion) return; // Prevent re-selection after answer is shown
+
+            // Remove 'selected' from all options
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Add 'selected' to the clicked option
+            element.classList.add('selected');
+            selectedAnswerIndex = index;
+
+            // Enable submit button
+            document.getElementById('quiz-next-button').textContent = 'Submit Answer';
+            document.getElementById('quiz-next-button').disabled = false;
+        }
+
+        window.checkAnswer = function checkAnswer() {
+            if (selectedAnswerIndex === null) {
+                showModal('Selection Required', 'Please select an option before submitting your answer.');
+                return;
+            }
+
+            if (answeredCurrentQuestion) return; // Already answered, use button for navigation
+
+            answeredCurrentQuestion = true;
+            const currentQ = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswerIndex === currentQ.answer;
+            const options = document.querySelectorAll('.quiz-option');
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const nextButton = document.getElementById('quiz-next-button');
+
+            // 1. Update Score
+            if (isCorrect) {
+                score++;
+            }
+
+            // 2. Highlight Options & Disable interaction
+            options.forEach((opt) => {
+                const index = parseInt(opt.dataset.index);
+                opt.style.pointerEvents = 'none'; // Disable clicking
+
+                if (index === currentQ.answer) {
+                    // This is the correct answer
+                    opt.classList.add('correct');
+                } else if (index === selectedAnswerIndex) {
+                    // This is the incorrect answer selected by the user
+                    opt.classList.add('incorrect');
+                }
+                // Ensure the correct answer is marked, even if the user didn't select it
+            });
+
+            // 3. Show Feedback
+            feedbackBox.classList.remove('hidden', 'correct-feedback', 'incorrect-feedback');
+
+            let feedbackText = isCorrect ? '🎉 Correct!' : '❌ Incorrect!';
+            feedbackText += `<br><span class="font-normal text-sm block mt-2"><strong>The Correct Answer is:</strong> ${currentQ.options[currentQ.answer]}</span>`;
+            feedbackText += `<br><span class="font-normal text-sm block mt-1">${currentQ.explanation}</span>`;
+
+            feedbackBox.innerHTML = feedbackText;
+            feedbackBox.classList.add(isCorrect ? 'correct-feedback' : 'incorrect-feedback');
+
+            // 4. Update Button for Navigation
+            nextButton.textContent = 'Continue';
+            nextButton.onclick = nextQuestion;
+            nextButton.disabled = false; // Always enable to proceed
+        }
+
+        window.nextQuestion = function nextQuestion() {
+            currentQuestionIndex++;
+            answeredCurrentQuestion = false;
+            displayQuestion(currentQuestionIndex);
+        }
+
+        function showResults() {
+            const resultArea = document.getElementById('quiz-results');
+            const scoreDisplay = document.getElementById('quiz-score-display');
+            const percentage = ((score / quizData.length) * 100).toFixed(0);
+
+            let message = '';
+            if (percentage === '100') {
+                message = `Perfect score! You got ${score} out of ${quizData.length}. You're a security expert! 👑`;
+            } else if (percentage >= '80') {
+                message = `Excellent! You scored ${score} out of ${quizData.length} (${percentage}%). Great knowledge!`;
+            } else if (percentage >= '50') {
+                message = `Good effort! You scored ${score} out of ${quizData.length} (${percentage}%). Review the tips for improvement.`;
+            } else {
+                message = `Time to review! You scored ${score} out of ${quizData.length} (${percentage}%). Check the Tips & Tricks page for help.`;
+            }
+
+            scoreDisplay.textContent = message;
+            document.getElementById('quiz-area').classList.add('hidden');
+            resultArea.classList.remove('hidden');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check initial password strength state in case the input has an autofilled value
+            checkPasswordStrength();
+            // Start on the home page
+            navigateTo('home');
+        });
+
+        // Initialize the input placeholder color helper for empty state
+        const input = document.getElementById('password-input');
+        input.addEventListener('focus', () => {
+            if (input.value.length === 0) {
+                // Clear the checks when focusing on an empty field
+                document.getElementById('strength-label').textContent = 'No Password';
+                document.getElementById('strength-label').style.color = '#a3a3a3';
+                document.getElementById('strength-fill').style.width = '0%';
+            }
+        });
+    </script>
+</body>
+</html>
